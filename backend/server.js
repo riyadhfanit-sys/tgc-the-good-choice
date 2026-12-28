@@ -80,6 +80,15 @@ async function start() {
     `);
 
     console.log("TGC database tables ready");
+    await pool.query(`
+      INSERT INTO listings (title, sector, price, quantity, city)
+      SELECT 'بطارية سيارة 12V', 'trade', 8500, 5, 'جيجل'
+      WHERE NOT EXISTS (
+        SELECT 1 FROM listings
+        WHERE title = 'بطارية سيارة 12V'
+          AND city = 'جيجل'
+      )
+    `);
   } catch (error) {
     console.error("Database initialization:", error.message);
   }
