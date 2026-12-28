@@ -2,13 +2,25 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const { Pool } = require("pg");
-
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const rateLimit = require("express-rate-limit");
 const app = express();
 
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
+app.set("trust proxy", 1);
 
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: "محاولات كثيرة، حاول مرة أخرى بعد 15 دقيقة"
+  }
+});
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_URL
@@ -52,11 +64,167 @@ app.get("/api/v1/db-status", async (req, res) => {
     res.status(503).json({ database: "not_connected" });
   }
 });
+function authenticateMerchant(req, res, next) {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ")
+    ? header.slice(7)
+    : "";
 
+  if (!token) {
+    return res.status(401).json({ error: "يجب تسجيل الدخول أولاً" });
+  }
+
+  try {
+    if (!process.env.JWT_SECRET) {
+      return res.status(503).json({ error: "خدمة الدخول غير مهيأة" });
+    }
+
+    req.merchant = jwt.verify(token, process.env.JWT_SECRET);
+    next();
+  } catch (error) {
+    return res.status(401).json({ error: "رمز الدخول غير صالح أو انتهت صلاحيته" });
+  }
+}
+
+app.post("/api/v1/merchants/register", authLimiter, async (req, res) => {
+  try {
+    const { shop_name, email, password, city } = req.body;
+
+    if (
+      typeof shop_name !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      shop_name.trim().length < 2 ||
+      shop_name.trim().length > 200 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      password.length < 12 ||
+      password.length > 72
+    ) {
+      return res.status(400).json({
+        error: "تحقق من اسم المحل والبريد الإلكتروني وكلمة المرور (12 حرفاً على الأقل)"
+      });
+    }
+
+    if (!process.env.JWT_SECRET) {
+      return res.status(503).json({ error: "خدمة التسجيل غير مهيأة" });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    const result = await pool.query(
+      `INSERT INTO merchants (shop_name, email, password_hash, city)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, shop_name, email, city`,
+      [shop_name.trim(), normalizedEmail, passwordHash,
+       typeof city === "string" ? city.trim().slice(0, 100) : null]
+    );
+
+    const merchant = result.rows[0];
+    const token = jwt.sign(
+      { merchantId: merchant.id, email: merchant.email },
+      process.env.JWT_SECRET,
+      { expiresIn: "2h" }
+    );
+
+    return res.status(201).json({ message: "تم إنشاء حساب التاجر", merchant, token });
+  } catch (error) {
+    if (error.code === "23505") {
+      return res.status(409).json({ error: "هذا البريد الإلكتروني مسجل من قبل" });
+    }
+    console.error("Merchant registration:", error.message);
+    return res.status(500).json({ error: "تعذر إنشاء الحساب حالياً" });
+  }
+});
+
+app.post("/api/v1/merchants/login", authLimiter, async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      email.length > 255 ||
+      password.length > 72
+    ) {
+      return res.status(400).json({ error: "بيانات الدخول غير صحيحة" });
+    }
+
+    if (!process.env.JWT_SECRET) {
+      return res.status(503).json({ error: "خدمة الدخول غير مهيأة" });
+    }
+
+    const result = await pool.query(
+      `SELECT id, shop_name, email, password_hash, city, is_active
+       FROM merchants WHERE email = $1`,
+      [email.trim().toLowerCase()]
+    );
+
+    const merchant = result.rows[0];
+
+    if (
+      !merchant ||
+      !merchant.is_active ||
+      !(await bcrypt.compare(password, merchant.password_hash))
+    ) {
+      return res.status(401).json({ error: "البريد الإلكتروني أو كلمة المرور غير صحيحة" });
+    }
+
+    const token = jwt.sign(
+      { merchantId: merchant.id, email: merchant.email },
+      process.env.JWT_SECRET,
+      { expiresIn: "2h" }
+    );
+
+    return res.json({
+      message: "تم تسجيل الدخول",
+      merchant: {
+        id: merchant.id,
+        shop_name: merchant.shop_name,
+        email: merchant.email,
+        city: merchant.city
+      },
+      token
+    });
+  } catch (error) {
+    console.error("Merchant login:", error.message);
+    return res.status(500).json({ error: "تعذر تسجيل الدخول حالياً" });
+  }
+});
+
+app.get("/api/v1/merchants/me", authenticateMerchant, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, shop_name, email, city
+       FROM merchants WHERE id = $1 AND is_active = TRUE`,
+      [req.merchant.merchantId]
+    );
+
+    if (!result.rows.length) {
+      return res.status(404).json({ error: "حساب التاجر غير موجود" });
+    }
+
+    return res.json(result.rows[0]);
+  } catch (error) {
+    console.error("Merchant profile:", error.message);
+    return res.status(500).json({ error: "تعذر جلب بيانات الحساب" });
+  }
+});
 async function start() {
   try {
     await pool.query(`
-      CREATE TABLE IF NOT EXISTS listings (
+     await pool.query(`
+      CREATE TABLE IF NOT EXISTS merchants (
+        id SERIAL PRIMARY KEY,
+        shop_name VARCHAR(200) NOT NULL,
+        email VARCHAR(255) UNIQUE NOT NULL,
+        password_hash TEXT NOT NULL,
+        city VARCHAR(100),
+        is_active BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);    
+ CREATE TABLE IF NOT EXISTS listings (
         id SERIAL PRIMARY KEY,
         title VARCHAR(200) NOT NULL,
         sector VARCHAR(50) NOT NULL,
