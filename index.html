@@ -1,116 +1,192 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TGC – The Good Choice | Prototype 1.0</title>
+<title>TGC - The Good Choice 1.1</title>
 <style>
-:root{--ink:#172b4d;--muted:#667085;--line:#e7ebf1;--bg:#f5f7fb;--brand:#176b5b;--brand2:#e8f4f0;--orange:#f3a847}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Arabic",sans-serif}
-header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.wrap{max-width:1120px;margin:auto;padding:16px 20px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}.mark{background:var(--brand);color:white;border-radius:12px;padding:10px 12px}
-.tag{color:var(--muted);font-size:12px;font-weight:500}
-button,select,input{font:inherit}button{border:0;border-radius:10px;padding:10px 14px;background:var(--brand);color:#fff;cursor:pointer;font-weight:700}
-button.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}button.active{background:var(--brand);color:#fff}
-.hero{padding:28px 0 20px}.hero h1{font-size:clamp(25px,4vw,38px);margin:0 0 10px}.hero p{color:var(--muted);margin:0;line-height:1.8}
-.notice{background:#fff8e9;border:1px solid #f6dfb4;color:#79551d;padding:11px 14px;border-radius:12px;margin:14px 0;font-size:13px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button{background:#fff;color:var(--ink);border:1px solid var(--line)}.tabs button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
-.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 5px 18px #162b4d08}
-.searchrow{display:grid;grid-template-columns:1fr auto;gap:10px}input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;color:var(--ink);min-width:0}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.filters select{width:auto;min-width:150px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}
-.product{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.pict{height:88px;border-radius:12px;background:linear-gradient(135deg,#edf5f2,#f8f4e9);display:grid;place-items:center;font-size:36px}
-.pname{font-weight:800;font-size:17px}.small{color:var(--muted);font-size:13px;line-height:1.6}.price{font-weight:800;color:var(--brand);font-size:19px}
-.stock{font-size:12px;background:var(--brand2);color:var(--brand);padding:5px 8px;border-radius:20px;display:inline-block;width:max-content}
-.rowbetween{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.shop{font-size:13px;color:var(--muted)}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
-label{font-size:13px;color:var(--muted);display:grid;gap:6px}
-.hidden{display:none!important}.empty{padding:30px;text-align:center;color:var(--muted)}
-footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
-.toast{position:fixed;bottom:18px;left:18px;background:#172b4d;color:#fff;padding:12px 16px;border-radius:10px;display:none;z-index:10}
-@media(max-width:600px){.wrap{padding:13px}.searchrow{grid-template-columns:1fr}.hero{padding-top:20px}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7f6;color:#20332e}
+header{background:#176b5b;color:white;padding:20px;text-align:center}
+main{max-width:950px;margin:auto;padding:16px}
+.panel{background:white;border-radius:14px;padding:17px;margin:15px 0;box-shadow:0 2px 8px #0001}
+h1,h2{margin-top:5px}
+button,select,input{font:inherit;padding:11px;border-radius:8px;border:1px solid #ccd8d3}
+button{background:#176b5b;color:white;border:0;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{flex:1}
+input,select{width:100%;margin:5px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.item{border:1px solid #dce5e1;border-radius:12px;padding:13px}
+.price{color:#176b5b;font-weight:bold;font-size:19px}
+.small{font-size:13px;color:#687b74}
+.notice{background:#fff5df;padding:12px;border-radius:9px;font-size:13px;line-height:1.7}
+.hidden{display:none}
+form{display:grid;gap:8px}
 </style>
 </head>
 <body>
-<header><div class="wrap top">
-  <div class="logo"><span class="mark">TGC</span><span>The Good Choice <span class="tag">Prototype 1.0</span></span></div>
-  <button class="secondary" id="langBtn">Français</button>
-</div></header>
-<main class="wrap">
-<section class="hero">
-  <h1 id="headline">اعثر على ما تحتاجه بالقرب منك</h1>
-  <p id="subhead">اكتشف المنتجات والخدمات المتوفرة في المحلات القريبة، مع السعر والكمية وحالة المحل.</p>
-  <div class="notice" id="demoNotice">نسخة تجريبية للعرض فقط — جميع المحلات والأسعار والكميات المعروضة بيانات افتراضية وليست عروضاً حقيقية.</div>
-</section>
-<div class="tabs">
-  <button class="active" data-tab="customer" id="tabCustomer">بحث المستهلك</button>
-  <button data-tab="merchant" id="tabMerchant">مساحة التاجر</button>
-  <button data-tab="reservations" id="tabReservations">الحجوزات</button>
+<header>
+<h1>TGC – The Good Choice</h1>
+<p>الاختيار الأفضل بالقرب منك</p>
+</header>
+<main>
+<div class="notice">
+<strong>نسخة تجريبية 1.1:</strong>
+البيانات والمحلات والأسعار المعروضة افتراضية لأغراض التجربة فقط.
 </div>
-<section id="customer" class="panel">
-  <div class="searchrow"><input id="search" placeholder="ابحث عن قطعة غيار، منتج أو خدمة..."><button id="searchBtn">بحث</button></div>
-  <div class="filters"><select id="category"><option value="">كل الفئات</option><option>قطع غيار السيارات</option><option>زيوت ومرشحات</option><option>إكسسوارات</option></select><select id="availability"><option value="">كل الحالات</option><option value="yes">متوفر</option><option value="no">غير متوفر</option></select></div>
-  <h3 id="resultsTitle">المنتجات القريبة</h3><div class="grid" id="products"></div>
+
+<div class="panel tabs">
+<button onclick="show('search')">بحث المستهلك</button>
+<button onclick="show('merchant')">مساحة التاجر</button>
+<button onclick="show('bookings')">الحجوزات</button>
+</div>
+
+<section id="search" class="panel">
+<h2>ابحث عن منتج أو خدمة</h2>
+<select id="sector" onchange="filterCategories();render()">
+<option value="all">كل القطاعات</option>
+<option value="trade">التجارة</option>
+<option value="pharmacy">الصيدليات</option>
+<option value="services">الخدمات</option>
+</select>
+<select id="category" onchange="render()">
+<option value="all">كل الفئات</option>
+</select>
+<input id="query" placeholder="اكتب ما تبحث عنه..." oninput="render()">
+<select id="availability" onchange="render()">
+<option value="all">كل حالات التوفر</option>
+<option value="yes">متوفر</option>
+<option value="no">غير متوفر</option>
+</select>
+<div id="results" class="grid"></div>
 </section>
+
 <section id="merchant" class="panel hidden">
-  <h2 id="merchantTitle">إدارة مخزون التاجر</h2><p class="small" id="merchantDesc">أضف منتجاً تجريبياً أو حدّث الكمية والسعر وحالة المحل.</p>
-  <form id="productForm">
-    <label><span id="lblName">اسم المنتج</span><input id="newName" required placeholder="مثال: فلتر زيت"></label>
-    <label><span id="lblCategory">الفئة</span><select id="newCategory"><option>قطع غيار السيارات</option><option>زيوت ومرشحات</option><option>إكسسوارات</option></select></label>
-    <label><span id="lblPrice">السعر (دج)</span><input id="newPrice" type="number" min="1" required placeholder="2500"></label>
-    <label><span id="lblQty">الكمية</span><input id="newQty" type="number" min="0" required placeholder="5"></label>
-    <label><span id="lblShop">اسم المحل</span><input id="newShop" required value="محل النور - بيانات تجريبية"></label>
-    <label><span id="lblStatus">حالة المحل</span><select id="shopStatus"><option value="open">مفتوح</option><option value="closed">مغلق</option></select></label>
-    <button type="submit" id="addBtn">إضافة المنتج</button>
-  </form>
-  <p class="small" id="merchantNote">ملاحظة: هذه الإدارة محلية داخل النموذج التجريبي، ولا تحفظ البيانات على خادم.</p>
+<h2>إضافة منتج أو خدمة</h2>
+<form id="form">
+<label>القطاع</label>
+<select id="newSector" onchange="merchantCategories()">
+<option value="trade">التجارة</option>
+<option value="pharmacy">الصيدليات</option>
+<option value="services">الخدمات</option>
+</select>
+<label>اسم المنتج أو الخدمة</label>
+<input id="name" required placeholder="الاسم">
+<label>الفئة</label>
+<select id="newCategory"></select>
+<label>السعر بالدينار</label>
+<input id="price" type="number" min="0" required>
+<label>الكمية أو عدد المواعيد</label>
+<input id="qty" type="number" min="0" value="1" required>
+<label>اسم المحل أو مقدم الخدمة</label>
+<input id="shop" required placeholder="اسم المحل">
+<button type="submit">إضافة العرض</button>
+</form>
+<p class="small">الإضافات تجريبية ومحلية في المتصفح، ولا تحفظ على خادم مركزي.</p>
 </section>
-<section id="reservations" class="panel hidden">
-  <h2 id="resTitle">الحجوزات التجريبية</h2><p class="small" id="resDesc">تظهر هنا الحجوزات التي تنشئها من واجهة البحث.</p><div id="reservationList" class="grid"></div>
+
+<section id="bookings" class="panel hidden">
+<h2>حجوزاتي التجريبية</h2>
+<div id="bookingList">لا توجد حجوزات بعد.</div>
 </section>
-<footer>© TGC – The Good Choice | Prototype 1.0 · Demonstration data only</footer>
 </main>
-<div class="toast" id="toast"></div>
+
 <script>
-const data=[
-{id:1,name:"فلتر زيت Peugeot 208",category:"زيوت ومرشحات",price:2800,qty:4,shop:"محل النور - جيجل",status:"open",icon:"🛢️"},
-{id:2,name:"مصباح أمامي H7",category:"قطع غيار السيارات",price:1900,qty:2,shop:"قطع غيار الساحل - الميلية",status:"open",icon:"💡"},
-{id:3,name:"مسّاحة زجاج أمامي",category:"إكسسوارات",price:1200,qty:0,shop:"محل الأمان - جيجل",status:"closed",icon:"🚘"},
-{id:4,name:"فلتر هواء 1.2 PureTech",category:"قطع غيار السيارات",price:3500,qty:3,shop:"عالم السيارات - جيجل",status:"open",icon:"⚙️"}
+const cats={
+trade:["قطع غيار السيارات","الزيوت والمرشحات","الإلكترونيات","المواد الغذائية","الملابس","مواد البناء"],
+pharmacy:["أدوية ومنتجات صحية","مستلزمات طبية","منتجات العناية"],
+services:["غسل السيارات","الميكانيك","الكهرباء","السباكة","النجارة","النقل والتوصيل","الصيانة المنزلية"]
+};
+
+let items=[
+{id:1,sector:"trade",name:"فلتر زيت سيارة",category:"الزيوت والمرشحات",price:2800,qty:4,shop:"محل تجريبي - جيجل",icon:"🛢️"},
+{id:2,sector:"trade",name:"مصباح سيارة",category:"قطع غيار السيارات",price:1900,qty:2,shop:"قطع غيار تجريبية - الميلية",icon:"💡"},
+{id:3,sector:"pharmacy",name:"مستلزمات إسعافات أولية",category:"مستلزمات طبية",price:800,qty:3,shop:"صيدلية تجريبية - جيجل",icon:"🩹"},
+{id:4,sector:"services",name:"غسل خارجي للسيارة",category:"غسل السيارات",price:700,qty:5,shop:"مغسلة تجريبية - جيجل",icon:"🚗"},
+{id:5,sector:"services",name:"غسل داخلي وخارجي",category:"غسل السيارات",price:1500,qty:3,shop:"مغسلة تجريبية - الميلية",icon:"🧽"},
+{id:6,sector:"services",name:"فحص ميكانيكي",category:"الميكانيك",price:2000,qty:2,shop:"ميكانيكي تجريبي - جيجل",icon:"🔧"},
+{id:7,sector:"services",name:"إصلاح تسرب مياه",category:"السباكة",price:1500,qty:2,shop:"خدمات تجريبية - الميلية",icon:"🔩"}
 ];
-let reservations=[];let lang="ar";
-const $=id=>document.getElementById(id);
-function t(ar,fr){return lang==="ar"?ar:fr}
+let bookings=[];
+
+function show(id){
+["search","merchant","bookings"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id));
+if(id==="bookings")renderBookings();
+}
+function filterCategories(){
+let s=document.getElementById("sector").value;
+let list=s==="all"?Object.values(cats).flat():cats[s];
+let sel=document.getElementById("category");
+sel.innerHTML='<option value="all">كل الفئات</option>';
+[...new Set(list)].forEach(x=>sel.add(new Option(x,x)));
+}
+function merchantCategories(){
+let s=document.getElementById("newSector").value;
+let sel=document.getElementById("newCategory");
+sel.innerHTML="";
+cats[s].forEach(x=>sel.add(new Option(x,x)));
+}
+function sectorLabel(s){
+return {trade:"التجارة",pharmacy:"الصيدليات",services:"الخدمات"}[s];
+}
 function render(){
- const q=$("search").value.trim().toLowerCase(),cat=$("category").value,av=$("availability").value;
- const list=data.filter(p=>(!q||(p.name+" "+p.shop+" "+p.category).toLowerCase().includes(q))&&(!cat||p.category===cat)&&(!av||(av==="yes"?p.qty>0:p.qty===0)));
- $("products").innerHTML=list.length?list.map(p=>`<article class="product"><div class="pict">${p.icon}</div><div class="pname">${p.name}</div><div class="shop">${p.shop} · ${p.status==="open"?t("مفتوح","Ouvert"):t("مغلق","Fermé")}</div><div class="rowbetween"><span class="price">${p.price.toLocaleString("fr-FR")} ${t("دج","DZD")}</span><span class="stock">${p.qty>0?t("متوفر: ","Available: ")+p.qty:t("غير متوفر","Indisponible")}</span></div><button ${p.qty<1||p.status!=="open"?"disabled style='opacity:.45'":""} onclick="reserve(${p.id})">${t("احجز لمدة 30 دقيقة","Réserver 30 minutes")}</button></article>`).join(""):`<div class="empty">${t("لا توجد نتائج مطابقة.","Aucun résultat correspondant.")}</div>`;
- $("reservationList").innerHTML=reservations.length?reservations.map(r=>`<article class="product"><b>${r.name}</b><span class="small">${r.shop}</span><span class="stock">${t("حجز تجريبي لمدة 30 دقيقة","Réservation démo : 30 minutes")}</span></article>`).join(""):`<div class="empty">${t("لا توجد حجوزات بعد.","Aucune réservation pour le moment.")}</div>`;
+let s=document.getElementById("sector").value;
+let c=document.getElementById("category").value;
+let q=document.getElementById("query").value.trim().toLowerCase();
+let a=document.getElementById("availability").value;
+let found=items.filter(p=>
+(s==="all"||p.sector===s)&&
+(c==="all"||p.category===c)&&
+(p.name+" "+p.shop+" "+p.category).toLowerCase().includes(q)&&
+(a==="all"||(a==="yes"?p.qty>0:p.qty===0))
+);
+document.getElementById("results").innerHTML=found.length?found.map(p=>`
+<div class="item">
+<div style="font-size:32px">${p.icon}</div>
+<div class="small">${sectorLabel(p.sector)} · ${p.category}</div>
+<h3>${p.name}</h3>
+<p>${p.shop}</p>
+<div class="price">${p.price.toLocaleString("fr-FR")} دج</div>
+<p>${p.qty>0?"متوفر: "+p.qty:"غير متوفر"}</p>
+${p.sector==="pharmacy"?'<p class="small">مثال افتراضي. يرجى تأكيد التوفر مباشرة مع الصيدلية.</p>':""}
+<button onclick="book(${p.id})" ${p.qty<1?"disabled":""}>${p.sector==="services"?"احجز موعداً":"احجز لمدة 30 دقيقة"}</button>
+</div>`).join(""):"<p>لا توجد نتائج مطابقة.</p>";
 }
-function reserve(id){const p=data.find(x=>x.id===id);if(!p||p.qty<1)return;p.qty--;reservations.push({name:p.name,shop:p.shop});render();toast(t("تم إنشاء حجز تجريبي.","Réservation de démonstration créée."))}
-function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2300)}
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["customer","merchant","reservations"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));if(b.dataset.tab==="reservations")render()}));
-$("searchBtn").onclick=render;$("search").addEventListener("input",render);$("category").onchange=render;$("availability").onchange=render;
-$("productForm").onsubmit=e=>{e.preventDefault();data.unshift({id:Date.now(),name:$("newName").value,category:$("newCategory").value,price:Number($("newPrice").value),qty:Number($("newQty").value),shop:$("newShop").value,status:$("shopStatus").value,icon:"🔧"});e.target.reset();$("newShop").value="محل النور - بيانات تجريبية";render();toast(t("تمت إضافة المنتج إلى العرض التجريبي.","Produit ajouté à la démonstration."))};
-function setLang(){
- const ar=lang==="ar";document.documentElement.lang=ar?"ar":"fr";document.documentElement.dir=ar?"rtl":"ltr";
- $("langBtn").textContent=ar?"Français":"العربية";
- $("headline").textContent=t("اعثر على ما تحتاجه بالقرب منك","Trouvez ce dont vous avez besoin près de vous");
- $("subhead").textContent=t("اكتشف المنتجات والخدمات المتوفرة في المحلات القريبة، مع السعر والكمية وحالة المحل.","Découvrez les produits et services disponibles dans les commerces proches, avec prix, quantité et statut du magasin.");
- $("demoNotice").textContent=t("نسخة تجريبية للعرض فقط — جميع المحلات والأسعار والكميات المعروضة بيانات افتراضية وليست عروضاً حقيقية.","Prototype de démonstration uniquement — magasins, prix et stocks fictifs, non commerciaux.");
- $("tabCustomer").textContent=t("بحث المستهلك","Recherche client");$("tabMerchant").textContent=t("مساحة التاجر","Espace commerçant");$("tabReservations").textContent=t("الحجوزات","Réservations");
- $("search").placeholder=t("ابحث عن قطعة غيار، منتج أو خدمة...","Rechercher une pièce auto, un produit ou un service...");
- $("searchBtn").textContent=t("بحث","Rechercher");$("resultsTitle").textContent=t("المنتجات القريبة","Produits à proximité");
- $("merchantTitle").textContent=t("إدارة مخزون التاجر","Gestion du stock commerçant");$("merchantDesc").textContent=t("أضف منتجاً تجريبياً أو حدّث الكمية والسعر وحالة المحل.","Ajoutez un produit de démonstration ou modifiez quantité, prix et statut du magasin.");
- $("lblName").textContent=t("اسم المنتج","Nom du produit");$("lblCategory").textContent=t("الفئة","Catégorie");$("lblPrice").textContent=t("السعر (دج)","Prix (DZD)");$("lblQty").textContent=t("الكمية","Quantité");$("lblShop").textContent=t("اسم المحل","Nom du magasin");$("lblStatus").textContent=t("حالة المحل","Statut du magasin");$("addBtn").textContent=t("إضافة المنتج","Ajouter le produit");
- $("merchantNote").textContent=t("ملاحظة: هذه الإدارة محلية داخل النموذج التجريبي، ولا تحفظ البيانات على خادم.","Note : cette gestion est locale à la démonstration et n'enregistre pas les données sur un serveur.");
- $("resTitle").textContent=t("الحجوزات التجريبية","Réservations de démonstration");$("resDesc").textContent=t("تظهر هنا الحجوزات التي تنشئها من واجهة البحث.","Les réservations effectuées depuis la recherche apparaissent ici.");
- render();
+function book(id){
+let p=items.find(x=>x.id===id);
+if(!p||p.qty<1)return;
+p.qty--;
+bookings.push({name:p.name,shop:p.shop});
+render();
+alert("تم إنشاء حجز تجريبي بنجاح");
 }
-$("langBtn").onclick=()=>{lang=lang==="ar"?"fr":"ar";setLang()};setLang();
+function renderBookings(){
+document.getElementById("bookingList").innerHTML=bookings.length?
+bookings.map(b=>`<div class="item"><strong>${b.name}</strong><p>${b.shop}</p></div>`).join(""):"لا توجد حجوزات بعد.";
+}
+document.getElementById("form").onsubmit=function(e){
+e.preventDefault();
+let s=document.getElementById("newSector").value;
+items.unshift({
+id:Date.now(),sector:s,
+name:document.getElementById("name").value,
+category:document.getElementById("newCategory").value,
+price:Number(document.getElementById("price").value),
+qty:Number(document.getElementById("qty").value),
+shop:document.getElementById("shop").value,
+icon:s==="trade"?"📦":s==="pharmacy"?"💊":"🛠️"
+});
+this.reset();
+merchantCategories();
+render();
+alert("تمت إضافة العرض التجريبي");
+};
+filterCategories();
+merchantCategories();
+render();
 </script>
-</body></html>
+</body>
+</html>
