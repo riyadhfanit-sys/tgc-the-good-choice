@@ -95,7 +95,21 @@ function authenticateMerchant(req, res, next) {
 
 app.post("/api/v1/merchants/register", authLimiter, async (req, res) => {
   try {
-    const { shop_name, email, password, city } = req.body;
+    const body = req.body || {};
+
+const shop_name = body.shop_name;
+const email = body.email;
+const password = body.password;
+const city = body.city;
+
+console.log("TGC registration fields:", {
+  bodyIsObject: typeof body === "object" && !Array.isArray(body),
+  shopNameType: typeof shop_name,
+  emailType: typeof email,
+  passwordType: typeof password,
+  passwordLength: typeof password === "string" ? password.length : null,
+  cityType: typeof city
+});
 
     if (
       typeof shop_name !== "string" ||
