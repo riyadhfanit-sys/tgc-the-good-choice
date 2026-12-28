@@ -110,7 +110,37 @@ let items=[
 {id:7,sector:"services",name:"إصلاح تسرب مياه",category:"السباكة",price:1500,qty:2,shop:"خدمات تجريبية - الميلية",icon:"🔩"}
 ];
 let bookings=[];
+async function loadDatabaseListings(){
+  try {
+    const response = await fetch(
+      "https://tgc-backend-e4jw.onrender.com/api/v1/listings"
+    );
 
+    if (!response.ok) {
+      throw new Error("تعذر الاتصال بالخادم");
+    }
+
+    const data = await response.json();
+
+    const databaseItems = data.map(p => ({
+      id: "db-" + p.id,
+      sector: p.sector,
+      name: p.title,
+      category: p.sector === "trade" ? "قطع غيار السيارات" :
+                p.sector === "pharmacy" ? "أدوية ومنتجات صحية" : "الخدمات",
+      price: Number(p.price || 0),
+      qty: Number(p.quantity || 0),
+      shop: "عرض تجريبي - " + (p.city || ""),
+      icon: "📦"
+    }));
+
+    items = [...databaseItems, ...items];
+    render();
+
+  } catch (error) {
+    console.error("TGC database:", error);
+  }
+}
 function show(id){
 ["search","merchant","bookings"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id));
 if(id==="bookings")renderBookings();
@@ -186,6 +216,7 @@ alert("تمت إضافة العرض التجريبي");
 filterCategories();
 merchantCategories();
 render();
+loadDatabaseListings();
 </script>
 </body>
 </html>
