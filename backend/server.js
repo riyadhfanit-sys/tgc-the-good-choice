@@ -96,6 +96,7 @@ function authenticateMerchant(req, res, next) {
 app.post("/api/v1/merchants/register", authLimiter, async (req, res) => {
   try {
     const body = req.body || {};
+console.log("TGC body keys:", Object.keys(body));
 
 const shop_name = body.shop_name;
 const email = body.email;
