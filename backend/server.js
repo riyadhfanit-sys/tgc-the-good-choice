@@ -43,7 +43,52 @@ app.get("/api/v1/sectors", (req, res) => {
     { id: "services", name: "الخدمات" }
   ]);
 });
+app.post("/api/v1/listings", authenticateMerchant, async (req, res) => {
+  try {
+    const { title, sector, price, quantity, city } = req.body || {};
 
+    if (
+      typeof title !== "string" ||
+      title.trim().length < 2 ||
+      !["trade", "pharmacy", "services"].includes(sector) ||
+      !Number.isFinite(Number(price)) ||
+      Number(price) < 0 ||
+      !Number.isInteger(Number(quantity)) ||
+      Number(quantity) < 0 ||
+      typeof city !== "string" ||
+      !city.trim()
+    ) {
+      return res.status(400).json({
+        error: "تحقق من بيانات المنتج"
+      });
+    }
+
+    const result = await pool.query(
+      `INSERT INTO listings
+       (merchant_id, title, sector, price, quantity, city)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, title, sector, price, quantity, city`,
+      [
+        req.merchant.merchantId,
+        title.trim(),
+        sector,
+        Number(price),
+        Number(quantity),
+        city.trim()
+      ]
+    );
+
+    return res.status(201).json({
+      message: "تمت إضافة المنتج",
+      listing: result.rows[0]
+    });
+  } catch (error) {
+    console.error("Create listing error:", error.message);
+    return res.status(500).json({
+      error: "تعذرت إضافة المنتج حالياً"
+    });
+  }
+});
 app.get("/api/v1/listings", async (req, res) => {
   try {
     const result = await pool.query(
@@ -292,7 +337,11 @@ async function start() {
       )
     `);
 
-    await pool.query(`
+        await pool.query(`
+      ALTER TABLE listings
+      ADD COLUMN IF NOT EXISTS merchant_id INTEGER REFERENCES merchants(id)
+    `);
+        await pool.query(`
       CREATE TABLE IF NOT EXISTS bookings (
         id SERIAL PRIMARY KEY,
         listing_id INTEGER REFERENCES listings(id),
