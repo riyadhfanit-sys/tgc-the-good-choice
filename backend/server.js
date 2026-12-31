@@ -89,6 +89,24 @@ app.post("/api/v1/listings", authenticateMerchant, async (req, res) => {
     });
   }
 });
+app.get("/api/v1/merchants/my-listings", authenticateMerchant, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, title, sector, price, quantity, city
+       FROM listings
+       WHERE merchant_id = $1
+       ORDER BY id DESC`,
+      [req.merchant.merchantId]
+    );
+
+    return res.json(result.rows);
+  } catch (error) {
+    console.error("My listings error:", error.message);
+    return res.status(500).json({
+      error: "تعذر عرض منتجاتك حالياً"
+    });
+  }
+});
 app.get("/api/v1/listings", async (req, res) => {
   try {
     const result = await pool.query(
