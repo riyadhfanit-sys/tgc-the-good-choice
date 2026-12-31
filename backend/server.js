@@ -89,6 +89,57 @@ app.post("/api/v1/listings", authenticateMerchant, async (req, res) => {
     });
   }
 });
+app.put("/api/v1/listings/:id", authenticateMerchant, async (req, res) => {
+  try {
+    const { title, price, quantity } = req.body || {};
+    const id = Number(req.params.id);
+
+    if (
+      !Number.isInteger(id) ||
+      id <= 0 ||
+      typeof title !== "string" ||
+      title.trim().length < 2 ||
+      !Number.isFinite(Number(price)) ||
+      Number(price) < 0 ||
+      !Number.isInteger(Number(quantity)) ||
+      Number(quantity) < 0
+    ) {
+      return res.status(400).json({
+        error: "تحقق من بيانات المنتج"
+      });
+    }
+
+    const result = await pool.query(
+      `UPDATE listings
+       SET title = $1, price = $2, quantity = $3
+       WHERE id = $4 AND merchant_id = $5
+       RETURNING id, title, sector, price, quantity, city`,
+      [
+        title.trim(),
+        Number(price),
+        Number(quantity),
+        id,
+        req.merchant.merchantId
+      ]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "المنتج غير موجود أو لا تملك صلاحية تعديله"
+      });
+    }
+
+    return res.json({
+      message: "تم تعديل المنتج بنجاح",
+      listing: result.rows[0]
+    });
+  } catch (error) {
+    console.error("Update listing error:", error.message);
+    return res.status(500).json({
+      error: "تعذر تعديل المنتج حالياً"
+    });
+  }
+});
 app.get("/api/v1/merchants/my-listings", authenticateMerchant, async (req, res) => {
   try {
     const result = await pool.query(
