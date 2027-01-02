@@ -140,6 +140,38 @@ app.put("/api/v1/listings/:id", authenticateMerchant, async (req, res) => {
     });
   }
 });
+app.delete("/api/v1/listings/:id", authenticateMerchant, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: "رقم المنتج غير صحيح" });
+    }
+
+    const result = await pool.query(
+      `DELETE FROM listings
+       WHERE id = $1 AND merchant_id = $2
+       RETURNING id`,
+      [id, req.merchant.merchantId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "المنتج غير موجود أو لا تملك صلاحية حذفه"
+      });
+    }
+
+    return res.json({
+      message: "تم حذف المنتج بنجاح",
+      id: result.rows[0].id
+    });
+  } catch (error) {
+    console.error("Delete listing error:", error.message);
+    return res.status(500).json({
+      error: "تعذر حذف المنتج حالياً"
+    });
+  }
+});
 app.get("/api/v1/merchants/my-listings", authenticateMerchant, async (req, res) => {
   try {
     const result = await pool.query(
